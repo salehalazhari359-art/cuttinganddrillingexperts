@@ -6,7 +6,6 @@ import { services } from "@/data/services"
 import { siteConfig } from "@/data/site"
 import { getAdminDb } from "@/lib/firebase-admin"
 
-export const dynamic = "force-dynamic"
 export const revalidate = 3600
 
 const publishedSitemapPostsTag = "published-sitemap-posts"
