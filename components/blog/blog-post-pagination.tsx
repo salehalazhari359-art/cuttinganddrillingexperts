@@ -42,6 +42,7 @@ export function BlogPostsPaginationContent({
                   src={post.image}
                   alt={`${post.title} | خبراء القص والتخريم`}
                   loading="lazy"
+                  unoptimized={post.image.startsWith("/api/media/")}
                   width={640}
                   height={360}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
