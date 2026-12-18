@@ -1,0 +1,348 @@
+{
+  "generatedAt": "2026-11-15T12:50:22.788Z",
+  "publishedCmsArticles": 47,
+  "staticArticles": 449,
+  "totalArticles": 496,
+  "articlesWithIssues": 0,
+  "missing": {
+    "city": 0,
+    "image": 0,
+    "FAQ": 149
+  },
+  "cityFallbacks": [
+    {
+      "source": "static",
+      "slug": "maqawel-aamal-kharsana-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-core-drilling-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-core-drilling-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "core-drilling-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "ac-core-drilling-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "laser-wall-cutting-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "ventilation-openings-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "how-reinforced-concrete-is-cut-in-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "difference-between-concrete-cutting-and-concrete-breaking-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "when-do-you-need-concrete-core-drilling-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "best-concrete-core-drilling-methods-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "how-concrete-ceilings-are-cut-in-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "diamond-wire-saw-concrete-cutting-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "when-to-use-wall-saw-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "when-to-use-floor-saw-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "how-elevator-concrete-openings-are-made-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "steps-to-cut-concrete-walls-saudi-arabia",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-core-drilling-price-by-size",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-wall-cutting-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "elevator-openings-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-drilling-prices-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-drilling-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "reinforced-concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-coring-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "core-opening-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "diamond-saw-concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-drilling-king-abdullah-economic-city",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-king-abdullah-economic-city",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-drilling-king-abdullah-economic-city",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-drilling-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-cutting-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-drilling-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "core-drilling-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "wire-saw-concrete-cutting-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "wire-saw-concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "wall-saw-concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "diamond-core-drilling-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "laser-layout-concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "rebar-detection-before-concrete-drilling-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "elevator-opening-concrete-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "elevator-opening-coring-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "static",
+      "slug": "concrete-floor-cutting-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "water-drain-pipe-core-drilling-yanbu",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "ac-core-drilling-technician-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "reinforced-concrete-cutting-al-kamil",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "ac-core-drilling-technician-commercial-buildings-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "ac-core-drilling-residential-buildings-al-kamil",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "concrete-cutting-drilling-new-projects-al-kamil",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "floor-saw-floor-cutting-contractor-al-kamil",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "water-pipe-core-drilling-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "reinforced-concrete-cutting-yanbu-industrial",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "concrete-cutting-drilling-contractor-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "concrete-door-opening-contractor-baylasan-king-abdullah-economic-city",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "concrete-drilling-contractor-pipe-openings-al-khalidiyah-al-qunfudhah",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "sewer-pipe-core-drilling-al-jumum",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "industrial-warehouse-concrete-cutting-contractor-rabigh",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "logistics-concrete-drilling-company-king-abdullah-economic-city",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "concrete-wall-saw-cutting-al-kamil",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "logistics-concrete-drilling-company-king-abdullah-economic-city",
+      "city": "السعودية"
+    },
+    {
+      "source": "cms",
+      "slug": "concrete-drilling-contractor-factories-facilities-rabigh",
+      "city": "السعودية"
+    }
+  ],
+  "FAQIsOptional": true,
+  "issuesBySource": {
+    "static": {
+      "articles": 449,
+      "blocked": 0,
+      "cityFallbacks": 44,
+      "missing": {
+        "city": 0,
+        "image": 0,
+        "FAQ": 134
+      }
+    },
+    "cms": {
+      "articles": 47,
+      "blocked": 0,
+      "cityFallbacks": 18,
+      "missing": {
+        "city": 0,
+        "image": 0,
+        "FAQ": 15
+      }
+    }
+  },
+  "issues": []
+}

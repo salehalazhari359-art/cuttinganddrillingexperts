@@ -1,0 +1,35 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+  serverExternalPackages: ["sharp"],
+  outputFileTracingIncludes: {
+    "/api/og-image/**": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+  },
+  async headers() {
+    const cacheControl = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=86400"
+    const blogCacheHeaders = [{ key: "Cache-Control", value: cacheControl }]
+    const sitemapCacheHeaders = [{
+      key: "Cache-Control",
+      value: "public, max-age=0, s-maxage=0, must-revalidate",
+    }]
+    const videoSitemapCacheHeaders = [{
+      key: "Cache-Control",
+      value: "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800",
+    }]
+
+    return [
+      { source: "/blog", headers: blogCacheHeaders },
+      { source: "/blog/:path*", headers: blogCacheHeaders },
+      { source: "/sitemap.xml", headers: sitemapCacheHeaders },
+      { source: "/video-sitemap.xml", headers: videoSitemapCacheHeaders },
+    ]
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+}
+
+export default nextConfig
