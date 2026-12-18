@@ -13,7 +13,7 @@ const nextConfig = {
     const blogCacheHeaders = [{ key: "Cache-Control", value: cacheControl }]
     const sitemapCacheHeaders = [{
       key: "Cache-Control",
-      value: "public, max-age=0, s-maxage=0, must-revalidate",
+      value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
     }]
     const videoSitemapCacheHeaders = [{
       key: "Cache-Control",
