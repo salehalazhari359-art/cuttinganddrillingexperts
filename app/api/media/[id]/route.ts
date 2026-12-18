@@ -16,14 +16,14 @@ export async function GET(
 
     const media = await getPublicCmsBlogMedia(id)
     if (!media) {
-      return NextResponse.json({ error: "Image not found" }, { status: 404 })
+      return NextResponse.json({ error: "Image not found" }, { status: 404, headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=300" } })
     }
 
     if ("storageUrl" in media) {
       return NextResponse.redirect(media.storageUrl, 307)
     }
     if ("empty" in media) {
-      return NextResponse.json({ error: "Image payload is empty" }, { status: 404 })
+      return NextResponse.json({ error: "Image payload is empty" }, { status: 404, headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=300" } })
     }
 
     const buffer = Buffer.from(media.imageBase64, "base64")
