@@ -1,20 +1,29 @@
 import blogMediaMap from "@/data/blog-media-map.json"
 
-type StaticBlogPost = {
+type BlogPostWithMedia = {
   image: string
   contentAr: string
 }
 
 export function getBlogMediaUrl(source: string): string {
   const normalized = source.trim().replace(/&amp;/gi, "&")
-  const originIndex = normalized.indexOf("/images/blog/")
-  const staticPath = originIndex >= 0
-    ? normalized.slice(originIndex)
-    : normalized
+  let pathname = normalized
+  try {
+    pathname = new URL(normalized, "https://local.invalid").pathname
+  } catch {
+    pathname = normalized.split(/[?#]/, 1)[0]
+  }
+  try {
+    pathname = decodeURIComponent(pathname)
+  } catch {
+    // Keep malformed paths unchanged so they remain visible for diagnosis.
+  }
+  const originIndex = pathname.indexOf("/images/blog/")
+  const staticPath = originIndex >= 0 ? pathname.slice(originIndex) : pathname
   return (blogMediaMap as Record<string, string>)[staticPath] ?? source
 }
 
-export function normalizeStaticBlogMedia<T extends StaticBlogPost>(post: T): T {
+export function normalizeBlogMedia<T extends BlogPostWithMedia>(post: T): T {
   return {
     ...post,
     image: getBlogMediaUrl(post.image),

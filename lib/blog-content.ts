@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache"
 
 import { hasFirebaseAdminConfig, getAdminDb } from "@/lib/firebase-admin"
 import { getPublishedCmsBlogPostCacheTag } from "@/lib/blog-cache-tags.mjs"
+import { normalizeBlogMedia } from "@/lib/blog-media"
 import { siteConfig } from "@/data/site"
 
 export type CmsBlogPost = {
@@ -183,7 +184,7 @@ function normalizeCmsBlogPost(
   }
 
   return {
-    post,
+    post: normalizeBlogMedia(post),
     updatedAt: updatedDate?.getTime() ?? publishedDate?.getTime() ?? 0,
   }
 }

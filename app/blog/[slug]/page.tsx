@@ -24,7 +24,7 @@ import {
 import { createArticleSchema, getArticleCity, getArticleFaqSchema, buildArticleKeywords } from "@/lib/blog-schema.mjs"
 import { getBlogImageAltMap, getBlogSeoTitle } from "@/lib/blog-seo.mjs"
 import { formatSeoTitle } from "@/lib/seo"
-import { getBlogMediaUrl, normalizeStaticBlogMedia } from "@/lib/blog-media"
+import { getBlogMediaUrl, normalizeBlogMedia } from "@/lib/blog-media"
 
 interface BlogPostPageProps {
   params: Promise<{
@@ -155,7 +155,7 @@ export async function generateMetadata({
   const slug = normalizeBlogSlug(rawSlug)
   const cmsPost: CmsBlogPost | undefined = await getPublishedCmsBlogPost(slug)
   const foundPost = cmsPost ?? blog.find((item) => item.slug === slug)
-  const post = foundPost && !cmsPost ? normalizeStaticBlogMedia(foundPost) : foundPost
+  const post = foundPost && !cmsPost ? normalizeBlogMedia(foundPost) : foundPost
   const url = `${siteConfig.url}/blog/${slug}`
 
   if (!post) {
@@ -223,7 +223,7 @@ export default async function BlogPostPage({
   const slug = normalizeBlogSlug(rawSlug)
   const cmsPost = await getPublishedCmsBlogPost(slug)
   const foundPost = cmsPost ?? blog.find((item) => item.slug === slug)
-  const post = foundPost && !cmsPost ? normalizeStaticBlogMedia(foundPost) : foundPost
+  const post = foundPost && !cmsPost ? normalizeBlogMedia(foundPost) : foundPost
 
   if (!post) {
     notFound()

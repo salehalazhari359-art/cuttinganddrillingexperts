@@ -6,7 +6,7 @@ import { blogNewestFirst } from "@/data/blog"
 import { siteConfig } from "@/data/site"
 import { buildPageKeywords, formatSeoTitle } from "@/lib/seo"
 import { getPublishedCmsBlogPosts } from "@/lib/blog-content"
-import { normalizeStaticBlogMedia } from "@/lib/blog-media"
+import { normalizeBlogMedia } from "@/lib/blog-media"
 
 // =====================================================
 // SEO
@@ -39,7 +39,7 @@ async function getBlogCardPosts() {
   const sortedPosts = [
     ...blogNewestFirst.filter((post) => !cmsSlugs.has(post.slug)),
     ...cmsPosts,
-  ].map((post) => "schema" in post ? normalizeStaticBlogMedia(post) : post)
+  ].map((post) => "schema" in post ? normalizeBlogMedia(post) : post)
     .sort((a, b) => {
       if (a.slug === "concrete-cutting-drilling-jeddah") return -1
       if (b.slug === "concrete-cutting-drilling-jeddah") return 1
