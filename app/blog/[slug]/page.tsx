@@ -372,7 +372,7 @@ export default async function BlogPostPage({
                     <UserRound className="h-4 w-4 text-accent" aria-hidden="true" />
                     <span>{siteConfig.name}</span>
                   </span>
-                  <PublicationTime date={post.date} showPublicationAge />
+                  <PublicationTime date={post.date} showCalendarIcon />
                 </div>
               </div>
 
