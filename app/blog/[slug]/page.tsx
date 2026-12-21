@@ -439,7 +439,7 @@ export default async function BlogPostPage({
                       >
                         <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg">
                           <Image
-                            src={relatedPost.image}
+                            src={getBlogMediaUrl(relatedPost.image)}
                             alt={relatedPost.title}
                             fill
                             unoptimized
