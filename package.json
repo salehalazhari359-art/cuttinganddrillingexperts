@@ -14,6 +14,7 @@
     "sync:sitemaps": "node scripts/sync-static-sitemaps.mjs",
     "test:sitemaps": "node --test scripts/sitemap-xml.test.mjs",
     "test:blog-schema": "node --test scripts/blog-schema.test.mjs",
+    "test:blog-admin-media": "node --test scripts/blog-admin-media.test.mjs",
     "blog:schema": "node scripts/blog-schema-migration.mjs",
     "blog:rebuild": "node scripts/rebuild-blog-pages.mjs",
     "check-admin-claim": "node scripts/check-admin-claim.mjs",

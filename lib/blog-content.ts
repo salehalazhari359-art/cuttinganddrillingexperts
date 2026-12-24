@@ -261,7 +261,7 @@ const loadPublishedCmsBlogPostBySlug = (slug: string) => unstable_cache(async ()
   tags: [getPublishedCmsBlogPostCacheTag(slug)],
 })()
 
-const loadPublicCmsBlogMedia = (id: string) => unstable_cache(async (): Promise<PublicCmsBlogMedia | null> => {
+const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | null> => {
   const db = getAdminDb()
   const snapshot = await db.collection("mediaAssets").doc(id).get()
   if (!snapshot.exists) return null
@@ -296,10 +296,7 @@ const loadPublicCmsBlogMedia = (id: string) => unstable_cache(async (): Promise<
     imageBase64: Buffer.from(bytes).toString("base64"),
     mimeType: typeof data?.mimeType === "string" ? data.mimeType : "image/webp",
   }
-}, ["public-cms-blog-media", id], {
-  revalidate: 86400,
-  tags: ["published-cms-blog-posts", `public-cms-blog-media:${id}`],
-})()
+}
 
 export const getPublicCmsBlogMedia = cache(async (id: string) => {
   return loadPublicCmsBlogMedia(id)

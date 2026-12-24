@@ -45,6 +45,7 @@ import {
 } from "lucide-react"
 
 import { auth, db, hasFirebaseWebConfig } from "@/lib/firebase"
+import { getFeaturedImageUrlFromPostData } from "@/lib/blog-admin-media.mjs"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PublicationTime } from "@/components/blog/publication-time"
@@ -433,6 +434,8 @@ function normalizePostFromDoc(
   const schema = data.schema
   const faqSchema = data.faqSchema
 
+  const featuredImageId = typeof data.featuredImageId === "string" ? data.featuredImageId : undefined
+
   return {
     id: docId,
     title: String((data.title ?? "") as string),
@@ -444,8 +447,8 @@ function normalizePostFromDoc(
       ? data.tags.filter((tag): tag is string => typeof tag === "string" && Boolean(tag))
       : [],
     status: data.status === "published" || data.status === "scheduled" ? data.status : "draft",
-    featuredImageId: typeof data.featuredImageId === "string" ? data.featuredImageId : undefined,
-    featuredImageUrl: typeof data.featuredImageUrl === "string" ? data.featuredImageUrl : "",
+    featuredImageId,
+    featuredImageUrl: getFeaturedImageUrlFromPostData(data, featuredImageId),
     publishedDate: getDateInputValue(publishedAt),
     sourceSchemaJson: getJsonString(schema),
     faqSchemaJson: getJsonString(faqSchema),
