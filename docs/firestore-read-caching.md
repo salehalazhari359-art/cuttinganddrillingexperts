@@ -9,6 +9,11 @@ not issue the same Firestore queries on every page view:
 - Published sitemap entries are cached for one hour.
 - Public media lookups, including the checks for a published post reference,
   are cached per media ID for 30 days. Media uploads use unique IDs.
+- Public review responses are CDN-cached for one hour and refreshed in the
+  background; the authenticated review revalidation endpoint also invalidates
+  the response path.
+- Redirects to public media storage URLs share the same 30-day CDN cache as
+  generated image responses.
 
 Admin dashboard queries and explicit exports remain uncached so administrators
 see current Firestore data. The data cache must be persistent and shared by the

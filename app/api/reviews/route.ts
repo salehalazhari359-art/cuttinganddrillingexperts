@@ -10,7 +10,11 @@ export async function GET() {
 
   try {
     const reviews = await getApprovedReviews()
-    return NextResponse.json(reviews)
+    return NextResponse.json(reviews, {
+      headers: {
+        "Cache-Control": "public, max-age=60, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400",
+      },
+    })
   } catch (error) {
     console.error("Unable to load approved reviews:", error)
     return NextResponse.json({ error: "Review service is unavailable" }, { status: 503 })
