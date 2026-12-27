@@ -11,6 +11,10 @@ const nextConfig = {
   async headers() {
     const cacheControl = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=86400"
     const blogCacheHeaders = [{ key: "Cache-Control", value: cacheControl }]
+    const blogArticleCacheHeaders = [{
+      key: "Cache-Control",
+      value: "public, max-age=0, s-maxage=604800, stale-while-revalidate=604800, stale-if-error=604800",
+    }]
     const sitemapCacheHeaders = [{
       key: "Cache-Control",
       value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
@@ -22,7 +26,8 @@ const nextConfig = {
 
     return [
       { source: "/blog", headers: blogCacheHeaders },
-      { source: "/blog/:path*", headers: blogCacheHeaders },
+      { source: "/blog/page/:page", headers: blogCacheHeaders },
+      { source: "/blog/:slug", headers: blogArticleCacheHeaders },
       { source: "/sitemap.xml", headers: sitemapCacheHeaders },
       { source: "/video-sitemap.xml", headers: videoSitemapCacheHeaders },
     ]

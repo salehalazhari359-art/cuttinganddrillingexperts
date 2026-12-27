@@ -35,5 +35,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/blog/:path*"],
+  matcher: ["/blog/((?=.*%[89A-Fa-f][0-9A-Fa-f]).*)"],
 }
