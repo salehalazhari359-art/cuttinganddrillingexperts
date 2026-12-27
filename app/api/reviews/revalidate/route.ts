@@ -1,5 +1,5 @@
 import { getAuth, type DecodedIdToken } from "firebase-admin/auth"
-import { revalidateTag } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
 import { getAdminApp, hasFirebaseAdminConfig } from "@/lib/firebase-admin"
@@ -24,5 +24,6 @@ export async function POST(request: Request) {
   }
 
   revalidateTag("approved-reviews", "max")
+  revalidatePath("/api/reviews")
   return NextResponse.json({ revalidated: true })
 }

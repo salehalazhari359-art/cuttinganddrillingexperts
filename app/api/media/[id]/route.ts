@@ -3,6 +3,8 @@ import { NextResponse } from "next/server"
 import { getPublicCmsBlogMedia } from "@/lib/blog-content"
 import { hasFirebaseAdminConfig } from "@/lib/firebase-admin"
 
+const mediaCacheControl = "public, max-age=0, s-maxage=2592000, stale-while-revalidate=604800"
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -20,7 +22,10 @@ export async function GET(
     }
 
     if ("storageUrl" in media) {
-      return NextResponse.redirect(media.storageUrl, 307)
+      return NextResponse.redirect(media.storageUrl, {
+        status: 307,
+        headers: { "Cache-Control": mediaCacheControl },
+      })
     }
     if ("empty" in media) {
       return NextResponse.json({ error: "Image payload is empty" }, { status: 404, headers: { "Cache-Control": "private, no-store" } })
@@ -32,7 +37,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": media.mimeType,
-        "Cache-Control": "public, max-age=0, s-maxage=2592000, stale-while-revalidate=604800",
+        "Cache-Control": mediaCacheControl,
         "Content-Length": String(buffer.length),
       },
     })

@@ -7,6 +7,7 @@ export const runtime = "nodejs"
 export const revalidate = 86400
 
 const CACHE_LIMIT = 60
+const CACHE_CONTROL = "public, max-age=0, s-maxage=2592000, stale-while-revalidate=604800"
 const jpegCache = new Map()
 
 function jpegResponse(buffer) {
@@ -14,7 +15,7 @@ function jpegResponse(buffer) {
     status: 200,
     headers: {
       "Content-Type": "image/jpeg",
-      "Cache-Control": "public, max-age=0, s-maxage=2592000, stale-while-revalidate=604800",
+      "Cache-Control": CACHE_CONTROL,
       "Content-Length": String(buffer.length),
     },
   })
@@ -40,7 +41,10 @@ export async function GET(_request, { params }) {
       return NextResponse.json({ error: "Image payload is empty" }, { status: 404 })
     }
     if ("storageUrl" in media) {
-      return NextResponse.redirect(media.storageUrl, 307)
+      return NextResponse.redirect(media.storageUrl, {
+        status: 307,
+        headers: { "Cache-Control": CACHE_CONTROL },
+      })
     }
 
     const sharpModule = await import("sharp")
