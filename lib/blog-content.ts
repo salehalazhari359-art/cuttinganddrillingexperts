@@ -298,8 +298,14 @@ const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
   }
 }
 
+const loadCachedPublicCmsBlogMedia = (id: string) => unstable_cache(
+  () => loadPublicCmsBlogMedia(id),
+  ["public-cms-blog-media", id],
+  { revalidate: 2592000 },
+)()
+
 export const getPublicCmsBlogMedia = cache(async (id: string) => {
-  return loadPublicCmsBlogMedia(id)
+  return loadCachedPublicCmsBlogMedia(id)
 })
 
 export const getPublishedCmsBlogPost = cache(async (slug: string): Promise<CmsBlogPost | undefined> => {

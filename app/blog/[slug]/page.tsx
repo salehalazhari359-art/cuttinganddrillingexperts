@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, Phone, Share2, UserRound } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { PageEnd } from "@/components/layout/page-end"
 import { FloatingButtons } from "@/components/layout/floating-buttons"
-import { blog, blogNewestFirst } from "@/data/blog"
+import { blogNewestFirst, getStaticBlogPost, type LegacyBlogPost } from "@/data/blog"
 import { siteConfig } from "@/data/site"
 import { ArticleActions } from "@/components/blog/article-actions"
 import { PublicationTime } from "@/components/blog/publication-time"
@@ -132,7 +132,7 @@ async function getShareImageSize(url: string): Promise<ImageSize | undefined> {
   }
 }
 
-function getPostCanonicalUrl(post: CmsBlogPost | (typeof blog)[number], slug: string): string {
+function getPostCanonicalUrl(post: CmsBlogPost | LegacyBlogPost, slug: string): string {
   const defaultCanonicalUrl = `${siteConfig.url}/blog/${slug}`
   return "canonicalUrl" in post &&
     typeof post.canonicalUrl === "string" &&
@@ -154,7 +154,8 @@ export async function generateMetadata({
   const { slug: rawSlug } = await params
   const slug = normalizeBlogSlug(rawSlug)
   const cmsPost: CmsBlogPost | undefined = await getPublishedCmsBlogPost(slug)
-  const foundPost = cmsPost ?? blog.find((item) => item.slug === slug)
+  const staticPost = cmsPost ? undefined : await getStaticBlogPost(slug)
+  const foundPost = cmsPost ?? staticPost
   const post = foundPost && !cmsPost ? normalizeBlogMedia(foundPost) : foundPost
   const url = `${siteConfig.url}/blog/${slug}`
 
@@ -222,7 +223,8 @@ export default async function BlogPostPage({
   const { slug: rawSlug } = await params
   const slug = normalizeBlogSlug(rawSlug)
   const cmsPost = await getPublishedCmsBlogPost(slug)
-  const foundPost = cmsPost ?? blog.find((item) => item.slug === slug)
+  const staticPost = cmsPost ? undefined : await getStaticBlogPost(slug)
+  const foundPost = cmsPost ?? staticPost
   const post = foundPost && !cmsPost ? normalizeBlogMedia(foundPost) : foundPost
 
   if (!post) {
