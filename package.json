@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "sync:sitemaps": "node scripts/sync-static-sitemaps.mjs",
+    "sync:blog-data": "node scripts/sync-blog-data.mjs",
     "test:sitemaps": "node --test scripts/sitemap-xml.test.mjs",
     "test:blog-schema": "node --test scripts/blog-schema.test.mjs",
     "test:blog-admin-media": "node --test scripts/blog-admin-media.test.mjs",

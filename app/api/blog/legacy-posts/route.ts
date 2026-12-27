@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
 
-import { blogNewestFirst } from "@/data/blog"
+import { legacyBlogPostsNewestFirst } from "@/data/blog-legacy-index"
 
-function getSchema(post: (typeof blogNewestFirst)[number]) {
-  return post.schema as Record<string, unknown>
+function getSchema(post: (typeof legacyBlogPostsNewestFirst)[number]) {
+  return post.schema
 }
 
 function getSchemaKeywords(schema: Record<string, unknown>) {
@@ -14,7 +14,7 @@ function getSchemaKeywords(schema: Record<string, unknown>) {
 
 export async function GET() {
   const response = NextResponse.json(
-    blogNewestFirst.map((post) => {
+    legacyBlogPostsNewestFirst.map((post) => {
       const schema = getSchema(post)
       const mainEntity = schema.mainEntityOfPage
       const canonicalUrl =

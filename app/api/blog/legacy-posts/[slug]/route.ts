@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 
-import { blog } from "@/data/blog"
+import { getStaticBlogPost } from "@/data/blog"
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params
-  const post = blog.find((item) => item.slug === slug)
+  const post = await getStaticBlogPost(slug)
 
   if (!post) {
     return NextResponse.json({ error: "المقال غير موجود" }, { status: 404 })

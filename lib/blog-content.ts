@@ -267,22 +267,6 @@ const readPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
   if (!snapshot.exists) return null
 
   const data = snapshot.data()
-  if (data?.public !== true) {
-    const [featuredPosts, inlinePosts] = await Promise.all([
-      db.collection("posts")
-        .where("featuredImageId", "==", id)
-        .select("status")
-        .get(),
-      db.collection("posts")
-        .where("inlineImageIds", "array-contains", id)
-        .select("status")
-        .get(),
-    ])
-    const hasPublishedPost = [...featuredPosts.docs, ...inlinePosts.docs]
-      .some((post) => post.data().status === "published")
-    if (!hasPublishedPost) return null
-  }
-
   if (typeof data?.storageUrl === "string" && data.storageUrl) {
     return { storageUrl: data.storageUrl }
   }
