@@ -76,18 +76,24 @@ test("replaces stale image URLs for managed pages without changing their page me
   assert.match(updated, /images\/current\.jpg/)
 })
 
-test("the public article sitemap is dynamic and the static sync script only manages videos", async () => {
-  const [route, synchronizer, robots, imageSitemap] = await Promise.all([
+test("the public article sitemap uses Firestore with a static build fallback and the sync script only manages videos", async () => {
+  const [route, synchronizer, robots, imageSitemap, staticPosts] = await Promise.all([
     readFile(new URL("../app/sitemap.ts", import.meta.url), "utf8"),
     readFile(new URL("./sync-static-sitemaps.mjs", import.meta.url), "utf8"),
     readFile(new URL("../app/robots.ts", import.meta.url), "utf8"),
     readFile(new URL("../public/image-sitemap.xml", import.meta.url), "utf8"),
+    readFile(new URL("../data/sitemap-posts.json", import.meta.url), "utf8"),
   ])
+  const posts = JSON.parse(staticPosts)
 
   assert.match(route, /\.where\("status", "==", "published"\)/)
   assert.match(route, /\.select\("slug", "updatedAt", "status"\)/)
+  assert.match(route, /hasFirebaseAdminConfig\(\)/)
+  assert.match(route, /getStaticSitemapPosts\(\)/)
   assert.match(route, /revalidate: 3600/)
   assert.doesNotMatch(route, /data\/blog/)
+  assert.ok(posts.length > 0)
+  assert.ok(posts.every(({ slug }) => typeof slug === "string" && slug.trim()))
   assert.doesNotMatch(synchronizer, /data\/blog\.ts/)
   assert.doesNotMatch(synchronizer, /public\/sitemap\.xml/)
   assert.match(robots, /image-sitemap\.xml/)

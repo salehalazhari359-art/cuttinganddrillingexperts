@@ -4,7 +4,8 @@ import { unstable_cache } from "next/cache"
 import { projects } from "@/data/projects"
 import { services } from "@/data/services"
 import { siteConfig } from "@/data/site"
-import { getAdminDb } from "@/lib/firebase-admin"
+import staticSitemapPosts from "@/data/sitemap-posts.json"
+import { getAdminDb, hasFirebaseAdminConfig } from "@/lib/firebase-admin"
 
 export const revalidate = 86400
 
@@ -68,8 +69,23 @@ const getPublishedSitemapPosts = unstable_cache(async () => {
   tags: [publishedSitemapPostsTag],
 })
 
+function getStaticSitemapPosts(): MetadataRoute.Sitemap {
+  return staticSitemapPosts.flatMap(({ slug, lastModified }) => {
+    const normalizedSlug = typeof slug === "string" ? slug.trim() : ""
+    if (!normalizedSlug) return []
+
+    const modified = getLastModified(lastModified)
+    return [{
+      url: `${siteConfig.url}/blog/${encodeURIComponent(normalizedSlug)}`,
+      ...(modified ? { lastModified: modified } : {}),
+    }]
+  })
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const articleEntries = await getPublishedSitemapPosts()
+  const articleEntries = hasFirebaseAdminConfig()
+    ? await getPublishedSitemapPosts()
+    : getStaticSitemapPosts()
   const pageEntries = staticPages.map((path) => ({ url: `${siteConfig.url}${path}` }))
   const entries = [...pageEntries, ...articleEntries]
   const entriesByUrl = new Map(entries.map((entry) => [entry.url, entry]))
