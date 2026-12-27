@@ -6,7 +6,7 @@ import { services } from "@/data/services"
 import { siteConfig } from "@/data/site"
 import { getAdminDb } from "@/lib/firebase-admin"
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const publishedSitemapPostsTag = "published-sitemap-posts"
 
@@ -64,7 +64,7 @@ const getPublishedSitemapPosts = unstable_cache(async () => {
     ...(lastModified ? { lastModified } : {}),
   }))
 }, ["published-sitemap-posts"], {
-  revalidate: 3600,
+  revalidate: 86400,
   tags: [publishedSitemapPostsTag],
 })
 

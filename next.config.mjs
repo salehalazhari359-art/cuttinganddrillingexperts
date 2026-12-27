@@ -9,7 +9,7 @@ const nextConfig = {
     "/api/og-image/**": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
   },
   async headers() {
-    const cacheControl = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400, stale-if-error=86400"
+    const cacheControl = "public, max-age=0, s-maxage=604800, stale-while-revalidate=604800, stale-if-error=604800"
     const blogCacheHeaders = [{ key: "Cache-Control", value: cacheControl }]
     const sitemapCacheHeaders = [{
       key: "Cache-Control",

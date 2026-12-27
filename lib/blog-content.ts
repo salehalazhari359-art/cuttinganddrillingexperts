@@ -226,7 +226,7 @@ const loadPublishedCmsBlogPosts = unstable_cache(async (): Promise<CmsBlogPost[]
 
   return [...postsBySlug.values()].map(({ post }) => post)
 }, ["published-cms-blog-posts"], {
-  revalidate: 86400,
+  revalidate: 604800,
   tags: ["published-cms-blog-posts"],
 })
 
@@ -261,7 +261,7 @@ const loadPublishedCmsBlogPostBySlug = (slug: string) => unstable_cache(async ()
   tags: [getPublishedCmsBlogPostCacheTag(slug)],
 })()
 
-const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | null> => {
+const readPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | null> => {
   const db = getAdminDb()
   const snapshot = await db.collection("mediaAssets").doc(id).get()
   if (!snapshot.exists) return null
@@ -296,6 +296,33 @@ const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
     imageBase64: Buffer.from(bytes).toString("base64"),
     mimeType: typeof data?.mimeType === "string" ? data.mimeType : "image/webp",
   }
+}
+
+// In-process cache for media lookups. Successful lookups only: a missing or
+// not-yet-attached media id is never cached, so a freshly uploaded image shows
+// immediately. This keeps repeated image requests on a warm function instance
+// from re-reading Firestore (one document read plus two queries per image).
+const MEDIA_LOOKUP_TTL_MS = 60 * 60 * 1000
+const MEDIA_LOOKUP_LIMIT = 80
+const mediaLookupCache = new Map<string, { value: PublicCmsBlogMedia; expiresAt: number }>()
+
+const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | null> => {
+  const cached = mediaLookupCache.get(id)
+  if (cached) {
+    if (cached.expiresAt > Date.now()) return cached.value
+    mediaLookupCache.delete(id)
+  }
+
+  const value = await readPublicCmsBlogMedia(id)
+  if (!value) return null
+
+  mediaLookupCache.set(id, { value, expiresAt: Date.now() + MEDIA_LOOKUP_TTL_MS })
+  if (mediaLookupCache.size > MEDIA_LOOKUP_LIMIT) {
+    const oldest = mediaLookupCache.keys().next().value
+    if (oldest !== undefined) mediaLookupCache.delete(oldest)
+  }
+
+  return value
 }
 
 export const getPublicCmsBlogMedia = cache(async (id: string) => {

@@ -14,7 +14,8 @@ function jpegResponse(buffer) {
     status: 200,
     headers: {
       "Content-Type": "image/jpeg",
-      "Cache-Control": "public, max-age=0, s-maxage=2592000, stale-while-revalidate=604800",
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=604800, immutable",
+      "CDN-Cache-Control": "public, s-maxage=31536000, stale-while-revalidate=604800",
       "Content-Length": String(buffer.length),
     },
   })
@@ -34,10 +35,10 @@ export async function GET(_request, { params }) {
 
     const media = await getPublicCmsBlogMedia(mediaId)
     if (!media) {
-      return NextResponse.json({ error: "Image not found" }, { status: 404 })
+      return NextResponse.json({ error: "Image not found" }, { status: 404, headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=300" } })
     }
     if ("empty" in media) {
-      return NextResponse.json({ error: "Image payload is empty" }, { status: 404 })
+      return NextResponse.json({ error: "Image payload is empty" }, { status: 404, headers: { "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=300" } })
     }
     if ("storageUrl" in media) {
       return NextResponse.redirect(media.storageUrl, 307)
