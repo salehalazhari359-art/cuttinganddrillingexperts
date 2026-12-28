@@ -22,7 +22,7 @@ import {
   generateBreadcrumb,
 } from "@/lib/schemas"
 import { createArticleSchema, getArticleCity, getArticleFaqSchema, buildArticleKeywords } from "@/lib/blog-schema.mjs"
-import { getBlogImageAltMap, getBlogSeoTitle } from "@/lib/blog-seo.mjs"
+import { getBlogSeoTitle } from "@/lib/blog-seo.mjs"
 import { formatSeoTitle } from "@/lib/seo"
 import { getBlogMediaUrl, normalizeBlogMedia } from "@/lib/blog-media"
 
@@ -174,13 +174,9 @@ export async function generateMetadata({
       seoTitle: post.seoTitle,
     } : {}),
   })
-  const imageAltByUrl = getBlogImageAltMap(post.contentAr, siteConfig.url)
-  const imageUrls = getArticleImageUrls(post.image, post.contentAr).map((source) => ({
-    url: resolveShareImageUrl(source),
-    alt: imageAltByUrl.get(source) || seoTitle,
-  }))
   const imageUrl = resolveShareImageUrl(post.image)
   const imageSize = await getShareImageSize(imageUrl)
+  const shareDescription = post.description.trim().slice(0, 160)
   const cityName = getArticleCity(post.title, post.slug)
     || getArticleCity(post.description, post.slug)
     || "السعودية"
@@ -192,15 +188,16 @@ export async function generateMetadata({
     alternates: { canonical: canonicalUrl },
     openGraph: {
       title: seoTitle,
-      description: post.description,
+      description: shareDescription,
       url: canonicalUrl,
       siteName: siteConfig.name,
       images: [
-        ...imageUrls.map(({ url: image, alt }) => ({
-          url: image,
-          alt,
-          ...(image === imageUrl && imageSize ? { width: imageSize.width, height: imageSize.height } : {}),
-        })),
+        {
+          url: imageUrl,
+          alt: seoTitle,
+          type: "image/jpeg",
+          ...(imageSize ? { width: imageSize.width, height: imageSize.height } : {}),
+        },
       ],
       locale: "ar_SA",
       type: "article",
@@ -208,12 +205,20 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: seoTitle,
-      description: post.description,
+      description: shareDescription,
       images: [imageUrl],
+      creator: "@CuttingDrillingExperts",
     },
     other: {
       "geo.placename": cityName,
       "geo.region": "SA",
+      "og:image:secure_url": imageUrl,
+      "og:image:type": "image/jpeg",
+      ...(imageSize ? {
+        "og:image:width": String(imageSize.width),
+        "og:image:height": String(imageSize.height),
+      } : {}),
+      "twitter:image:alt": seoTitle,
     },
   }
 }
