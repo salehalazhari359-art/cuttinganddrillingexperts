@@ -47,7 +47,6 @@ export async function GET(
         headers: { "Cache-Control": mediaCacheControl },
       })
     }
-
     const etag = `"${createHash("sha256").update(media.buffer).digest("base64url")}"`
     if (request.headers.get("if-none-match") === etag) {
       return new NextResponse(null, {

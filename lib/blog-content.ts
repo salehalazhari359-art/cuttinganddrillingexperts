@@ -308,7 +308,6 @@ const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
 
   return value
 }
-
 export const getPublicCmsBlogMedia = cache(async (id: string) => {
   return loadPublicCmsBlogMedia(id)
 })
