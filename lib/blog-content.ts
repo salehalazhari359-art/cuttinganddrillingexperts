@@ -285,9 +285,9 @@ const readPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
 // In-process cache for media lookups. Successful lookups only: a missing or
 // not-yet-attached media id is never cached, so a freshly uploaded image shows
 // immediately. This keeps repeated image requests on a warm function instance
-// from re-reading Firestore (one document read plus two queries per image).
-const MEDIA_LOOKUP_TTL_MS = 60 * 60 * 1000
-const MEDIA_LOOKUP_LIMIT = 80
+// from re-reading Firestore for the lifetime of the warm server instance.
+const MEDIA_LOOKUP_TTL_MS = 24 * 60 * 60 * 1000
+const MEDIA_LOOKUP_LIMIT = 200
 const mediaLookupCache = new Map<string, { value: PublicCmsBlogMedia; expiresAt: number }>()
 
 const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | null> => {

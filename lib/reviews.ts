@@ -46,4 +46,4 @@ export const getApprovedReviews = unstable_cache(async (): Promise<PublicReview[
       createdAt: getTimestamp(data.createdAt),
     }]
   }).sort((a, b) => Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""))
-}, ["approved-reviews"], { revalidate: 86400 })
+}, ["approved-reviews"], { revalidate: 21600 })

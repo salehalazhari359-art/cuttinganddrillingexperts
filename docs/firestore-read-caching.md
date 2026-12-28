@@ -4,12 +4,12 @@ Public Firebase Admin reads use the Next.js data cache so repeat requests do
 not issue the same Firestore queries on every page view:
 
 - Published post lists and individual post lookups are cached for 24 hours.
-- Approved reviews are cached for 24 hours and invalidated by the admin review
+- Approved reviews are cached for 6 hours and invalidated by the admin review
   revalidation endpoint.
 - Published sitemap entries are cached for one hour.
-- Public media lookups, including the checks for a published post reference,
-  are cached per media ID for 30 days. Media uploads use unique IDs.
-- Public review responses are CDN-cached for one hour and refreshed in the
+- Public media lookups are cached per media ID for 24 hours in a warm server
+  instance and served with one-year CDN caching. Media uploads use unique IDs.
+- Public review responses are CDN-cached for six hours and refreshed in the
   background; the authenticated review revalidation endpoint also invalidates
   the response path.
 - Redirects to public media storage URLs share the same 30-day CDN cache as
