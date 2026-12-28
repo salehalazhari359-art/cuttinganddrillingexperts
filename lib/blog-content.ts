@@ -267,21 +267,6 @@ const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
   if (!snapshot.exists) return null
 
   const data = snapshot.data()
-  if (data?.public !== true) {
-    const [featuredPosts, inlinePosts] = await Promise.all([
-      db.collection("posts")
-        .where("featuredImageId", "==", id)
-        .select("status")
-        .get(),
-      db.collection("posts")
-        .where("inlineImageIds", "array-contains", id)
-        .select("status")
-        .get(),
-    ])
-    const hasPublishedPost = [...featuredPosts.docs, ...inlinePosts.docs]
-      .some((post) => post.data().status === "published")
-    if (!hasPublishedPost) return null
-  }
 
   if (typeof data?.storageUrl === "string" && data.storageUrl) {
     return { storageUrl: data.storageUrl }
@@ -298,14 +283,8 @@ const loadPublicCmsBlogMedia = async (id: string): Promise<PublicCmsBlogMedia | 
   }
 }
 
-const loadCachedPublicCmsBlogMedia = (id: string) => unstable_cache(
-  () => loadPublicCmsBlogMedia(id),
-  ["public-cms-blog-media", id],
-  { revalidate: 2592000 },
-)()
-
 export const getPublicCmsBlogMedia = cache(async (id: string) => {
-  return loadCachedPublicCmsBlogMedia(id)
+  return loadPublicCmsBlogMedia(id)
 })
 
 export const getPublishedCmsBlogPost = cache(async (slug: string): Promise<CmsBlogPost | undefined> => {

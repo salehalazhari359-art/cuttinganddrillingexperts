@@ -165,6 +165,46 @@ function cacheBlogReferences(categories: CategoryItem[], tags: TagItem[]) {
   }
 }
 
+async function convertImageToWebp(
+  image: HTMLImageElement,
+  maxBytes = 900 * 1024,
+) {
+  const candidates = [
+    { maxSide: 1600, quality: 0.82 },
+    { maxSide: 1280, quality: 0.72 },
+    { maxSide: 1024, quality: 0.62 },
+    { maxSide: 800, quality: 0.52 },
+  ]
+
+  for (const candidate of candidates) {
+    const canvas = document.createElement("canvas")
+    const scale = Math.min(1, candidate.maxSide / Math.max(image.naturalWidth, image.naturalHeight))
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error("تعذر إنشاء Canvas")
+
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (value) => {
+          if (value) resolve(value)
+          else reject(new Error("تعذر تحويل الصورة إلى WebP"))
+        },
+        "image/webp",
+        candidate.quality,
+      )
+    })
+
+    if (blob.size <= maxBytes) {
+      return { blob, canvas }
+    }
+  }
+
+  throw new Error("حجم الصورة لا يناسب حد Firestore الآمن، استخدم صورة أصغر أو أكثر ضغطًا")
+}
+
 function invalidateBlogReferences() {
   cachedBlogReferences = undefined
 }
@@ -1853,6 +1893,15 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
       } else {
         await setDoc(doc(db, "posts", savedId), payload)
       }
+      const mediaIds = [
+        ...payload.inlineImageIds,
+        ...(editor.featuredImageId ? [editor.featuredImageId] : []),
+      ]
+      await Promise.all(
+        [...new Set(mediaIds)].map((mediaId) =>
+          updateDoc(doc(db, "mediaAssets", mediaId), { public: true }),
+        ),
+      )
       const savedPost: BlogPost = {
         ...editor,
         id: savedId,
@@ -2020,12 +2069,19 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
     let uploadedMediaId = ""
     let uploadedMedia: MediaItem | undefined
     try {
-      if (!file.type.startsWith("image/")) {
+      const allowedUploadMimeTypes = new Set([
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "image/avif",
+      ])
+      if (!allowedUploadMimeTypes.has(file.type)) {
         throw new Error("نوع الملف غير مدعوم، استخدم صورة بصيغة JPG أو PNG أو WebP")
       }
 
-      if (file.size > 4 * 1024 * 1024) {
-        throw new Error("حجم الصورة كبير جدًا، استخدم صورة أصغر من 4 ميجابايت")
+      if (file.size > 2 * 1024 * 1024) {
+        throw new Error("حجم الصورة كبير جدًا، استخدم صورة أصغر من 2 ميجابايت")
       }
 
       const image = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -2042,31 +2098,7 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
         img.src = url
       })
 
-      const canvas = document.createElement("canvas")
-      const maxSide = 1600
-      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight))
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
-
-      const ctx = canvas.getContext("2d")
-      if (!ctx) throw new Error("تعذر إنشاء Canvas")
-
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-      const webpBlob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (blob) => {
-            if (blob) resolve(blob)
-            else reject(new Error("تعذر تحويل الصورة إلى WebP"))
-          },
-          "image/webp",
-          0.82,
-        )
-      })
-
-      if (webpBlob.size > 900 * 1024) {
-        setSessionError("حجم الصورة بعد التحويل لا يناسب حد Firestore الآمن، استخدم صورة أصغر")
-        return
-      }
+      const { blob: webpBlob, canvas } = await convertImageToWebp(image)
 
       const bytes = new Uint8Array(await webpBlob.arrayBuffer())
       const mediaId = crypto.randomUUID()
@@ -2088,6 +2120,7 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
         height: canvas.height,
         sizeBytes: webpBlob.size,
         format: "webp",
+        public: true,
         uploadedBy: currentUserEmail || "admin",
         createdAt: new Date(),
         data: Bytes.fromUint8Array(bytes),
@@ -2102,9 +2135,15 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
       setSessionError("")
     } catch (error) {
       console.error(error)
-      setSessionError(error instanceof Error && error.message !== "Failed to fetch"
-        ? error.message
-        : "تعذر رفع الملف، تأكد من أن الصورة صالحة ومناسبة للحجم")
+      const code = error && typeof error === "object" && "code" in error
+        ? String(error.code)
+        : ""
+      const message = error instanceof Error ? error.message : ""
+      setSessionError(code.includes("permission-denied") || code.includes("unauthenticated")
+        ? "ليس لديك صلاحية رفع الصور. سجّل خروجًا ودخولًا مرة أخرى وتأكد من أن الحساب مدير."
+        : message && message !== "Failed to fetch"
+          ? message
+          : "تعذر رفع الملف، تأكد من أن الصورة صالحة ومناسبة للحجم")
     } finally {
       input.value = ""
     }
