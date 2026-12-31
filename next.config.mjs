@@ -11,12 +11,14 @@ const nextConfig = {
   turbopack: {
     resolveAlias: {
       "@firebase/firestore": "./node_modules/@firebase/firestore/dist/index.esm.js",
+      "firebase/firestore": "./node_modules/@firebase/firestore/dist/index.esm.js",
+      "@firebase/firestore/lite": "./node_modules/@firebase/firestore/dist/lite/index.browser.esm.js",
     },
   },
   webpack(config) {
-    config.resolve.alias["@firebase/firestore"] = path.resolve(
-      "node_modules/@firebase/firestore/dist/index.esm.js",
-    )
+    config.resolve.alias["@firebase/firestore"] = path.resolve("node_modules/@firebase/firestore/dist/index.esm.js")
+    config.resolve.alias["firebase/firestore"] = path.resolve("node_modules/@firebase/firestore/dist/index.esm.js")
+    config.resolve.alias["@firebase/firestore/lite"] = path.resolve("node_modules/@firebase/firestore/dist/lite/index.browser.esm.js")
     return config
   },
   async headers() {
