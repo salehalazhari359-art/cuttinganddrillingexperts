@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "cuttinganddrillingexperts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "cuttinganddrillingexperts",
+    "NEXT_PUBLIC_FIREBASE_API_KEY": "AIzaSyBQSQuzW-5Dmus3mKaN1teoIRXKHkwt25k",
+    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN": "cuttinganddrillingexperts.firebaseapp.com",
+    "NEXT_PUBLIC_FIREBASE_PROJECT_ID": "cuttinganddrillingexperts",
+    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET": "cuttinganddrillingexperts.firebaseapp.com",
+    "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "32633401721",
+    "NEXT_PUBLIC_FIREBASE_APP_ID": "1:32633401721:web:ea481f48be863c35287fa8"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "cuttinganddrillingexperts",
+      "environment": "production"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  }
+}

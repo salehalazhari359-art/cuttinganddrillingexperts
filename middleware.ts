@@ -12,7 +12,7 @@ import { NextResponse, type NextRequest } from "next/server"
 const RAW_NON_ASCII = /[^\x00-\x7F]/
 const ENCODED_NON_ASCII = /%[89A-Fa-f][0-9A-Fa-f]/
 
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (RAW_NON_ASCII.test(pathname)) {
