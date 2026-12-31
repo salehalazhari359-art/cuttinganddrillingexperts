@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
 
 import { BlogListing } from "@/components/blog/blog-listing"
+import { blogNewestFirst } from "@/data/blog"
 import { siteConfig } from "@/data/site"
 import { buildPageKeywords, formatSeoTitle } from "@/lib/seo"
 import { getPublishedCmsBlogPosts } from "@/lib/blog-content"
+import { normalizeBlogMedia } from "@/lib/blog-media"
 
 // =====================================================
 // SEO
@@ -31,11 +33,17 @@ function pageUrlFor(page: number) {
 }
 
 async function getBlogCardPosts() {
-  const sortedPosts = [...(await getPublishedCmsBlogPosts())].sort((a, b) => {
-    if (a.slug === "concrete-cutting-drilling-jeddah") return -1
-    if (b.slug === "concrete-cutting-drilling-jeddah") return 1
-    return Date.parse(b.date) - Date.parse(a.date)
-  })
+  const cmsPosts = await getPublishedCmsBlogPosts()
+  const cmsSlugs = new Set(cmsPosts.map((post) => post.slug))
+  const sortedPosts = [
+    ...blogNewestFirst.filter((post) => !cmsSlugs.has(post.slug)),
+    ...cmsPosts,
+  ].map((post) => "schema" in post ? normalizeBlogMedia(post) : post)
+    .sort((a, b) => {
+      if (a.slug === "concrete-cutting-drilling-jeddah") return -1
+      if (b.slug === "concrete-cutting-drilling-jeddah") return 1
+      return Date.parse(b.date) - Date.parse(a.date)
+    })
   const blogCardPosts = sortedPosts.map(({ slug, title, image, date, description }) => ({
     slug,
     title,
@@ -120,7 +128,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 export default async function BlogPage() {
   const { blogCardPosts, totalPages } = await getBlogCardPosts()

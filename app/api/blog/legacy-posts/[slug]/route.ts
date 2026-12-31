@@ -1,20 +1,19 @@
 import { NextResponse } from "next/server"
 
-import { getPublishedCmsBlogPost, normalizeBlogSlug } from "@/lib/blog-content"
+import { getStaticBlogPost } from "@/data/blog"
 
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  const { slug: rawSlug } = await params
-  const slug = normalizeBlogSlug(rawSlug)
-  const post = await getPublishedCmsBlogPost(slug)
+  const { slug } = await params
+  const post = await getStaticBlogPost(slug)
 
   if (!post) {
     return NextResponse.json({ error: "المقال غير موجود" }, { status: 404 })
   }
 
-  const schema = post.schema
+  const schema = post.schema as Record<string, unknown>
   const mainEntity = schema.mainEntityOfPage
   const canonicalUrl =
     mainEntity && typeof mainEntity === "object" && "@id" in mainEntity
@@ -34,19 +33,19 @@ export async function GET(
     tags,
     seo: {
       focusKeyword: tags[0] ?? "",
-      title: post.seoTitle || (typeof schema.headline === "string" ? schema.headline : post.title),
-      description: post.description,
-      canonicalUrl: post.canonicalUrl ?? canonicalUrl,
+      title: typeof schema.headline === "string" ? schema.headline : post.title,
+      description: typeof schema.description === "string" ? schema.description : post.description,
+      canonicalUrl,
       robots: "index,follow",
-      ogTitle: post.ogTitle ?? "",
-      ogDescription: post.ogDescription ?? "",
+      ogTitle: "",
+      ogDescription: "",
       ogImage: "",
-      facebookTitle: post.facebookTitle ?? "",
-      twitterTitle: post.twitterTitle ?? "",
+      facebookTitle: "",
+      twitterTitle: "",
     },
     contentAr: post.contentAr,
     schema,
-    faqSchema: post.faqSchema ?? null,
+    faqSchema: "faqSchema" in post ? post.faqSchema : null,
   })
   response.headers.set(
     "Cache-Control",

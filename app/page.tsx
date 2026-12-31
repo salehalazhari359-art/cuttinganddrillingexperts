@@ -18,8 +18,6 @@ import {
   generateBreadcrumb,
 } from "@/lib/schemas"
 
-export const dynamic = "force-dynamic"
-
 export const metadata: Metadata = {
   title: {
     absolute: "قص وتخريم الخرسانة بجدة ومكة والطائف | خبراء القص والتخريم",

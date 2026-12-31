@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server"
 
-import { getPublishedCmsBlogPosts } from "@/lib/blog-content"
+import { legacyBlogPostsNewestFirst } from "@/data/blog-legacy-index"
+
+function getSchema(post: (typeof legacyBlogPostsNewestFirst)[number]) {
+  return post.schema
+}
 
 function getSchemaKeywords(schema: Record<string, unknown>) {
   return Array.isArray(schema.keywords)
@@ -10,8 +14,8 @@ function getSchemaKeywords(schema: Record<string, unknown>) {
 
 export async function GET() {
   const response = NextResponse.json(
-    (await getPublishedCmsBlogPosts()).map((post) => {
-      const schema = post.schema
+    legacyBlogPostsNewestFirst.map((post) => {
+      const schema = getSchema(post)
       const mainEntity = schema.mainEntityOfPage
       const canonicalUrl =
         mainEntity && typeof mainEntity === "object" && "@id" in mainEntity
@@ -29,15 +33,15 @@ export async function GET() {
         tags: keywords,
         seo: {
           focusKeyword: keywords[0] ?? "",
-          title: post.seoTitle || (typeof schema.headline === "string" ? schema.headline : post.title),
-          description: post.description,
-          canonicalUrl: post.canonicalUrl ?? canonicalUrl,
+          title: typeof schema.headline === "string" ? schema.headline : post.title,
+          description: typeof schema.description === "string" ? schema.description : post.description,
+          canonicalUrl,
           robots: "index,follow",
-          ogTitle: post.ogTitle ?? "",
-          ogDescription: post.ogDescription ?? "",
+          ogTitle: "",
+          ogDescription: "",
           ogImage: "",
-          facebookTitle: post.facebookTitle ?? "",
-          twitterTitle: post.twitterTitle ?? "",
+          facebookTitle: "",
+          twitterTitle: "",
         },
       }
     }),
