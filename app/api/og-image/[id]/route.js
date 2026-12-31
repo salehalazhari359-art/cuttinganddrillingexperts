@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getCloudflareContext } from "@opennextjs/cloudflare"
 
 import { getPublicCmsBlogMedia } from "@/lib/blog-content"
 import { hasFirebaseAdminConfig } from "@/lib/firebase-admin"
@@ -8,13 +9,13 @@ export const revalidate = 86400
 
 const CACHE_LIMIT = 60
 const CACHE_CONTROL = "public, max-age=0, s-maxage=2592000, stale-while-revalidate=604800"
-const jpegCache = new Map()
+const imageCache = new Map()
 
-function jpegResponse(buffer) {
+function imageResponse(buffer, mimeType) {
   return new NextResponse(buffer, {
     status: 200,
     headers: {
-      "Content-Type": "image/jpeg",
+      "Content-Type": mimeType,
       "Cache-Control": "public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=604800, immutable",
       "CDN-Cache-Control": "public, s-maxage=31536000, stale-while-revalidate=604800",
       "Content-Length": String(buffer.length),
@@ -26,8 +27,8 @@ export async function GET(_request, { params }) {
   const { id } = await params
   const mediaId = decodeURIComponent(id)
 
-  const cached = jpegCache.get(mediaId)
-  if (cached) return jpegResponse(cached)
+  const cached = imageCache.get(mediaId)
+  if (cached) return cached.clone()
 
   try {
     if (!hasFirebaseAdminConfig()) {
@@ -48,23 +49,30 @@ export async function GET(_request, { params }) {
       })
     }
 
-    const sharpModule = await import("sharp")
-    const sharp = sharpModule.default ?? sharpModule
-
     const source = Buffer.from(media.imageBase64, "base64")
-    const jpeg = await sharp(source)
-      .resize({ width: 1200, height: 630, fit: "inside", withoutEnlargement: true })
-      .flatten({ background: "#ffffff" })
-      .jpeg({ quality: 82 })
-      .toBuffer()
-
-    if (jpegCache.size >= CACHE_LIMIT) {
-      const oldest = jpegCache.keys().next().value
-      if (oldest !== undefined) jpegCache.delete(oldest)
+    const { env } = await getCloudflareContext({ async: true })
+    let response
+    if (env.IMAGES) {
+      const output = await env.IMAGES.input(source)
+        .transform({ width: 1200, height: 630, fit: "scale-down", background: "#ffffff" })
+        .output({ format: "image/jpeg", quality: 82 })
+      response = await output.response({
+        headers: {
+          "Cache-Control": "public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=604800, immutable",
+          "CDN-Cache-Control": "public, s-maxage=31536000, stale-while-revalidate=604800",
+        },
+      })
+    } else {
+      response = imageResponse(source, media.mimeType)
     }
-    jpegCache.set(mediaId, jpeg)
 
-    return jpegResponse(jpeg)
+    if (imageCache.size >= CACHE_LIMIT) {
+      const oldest = imageCache.keys().next().value
+      if (oldest !== undefined) imageCache.delete(oldest)
+    }
+    imageCache.set(mediaId, response.clone())
+
+    return response
   } catch (error) {
     return NextResponse.json(
       {

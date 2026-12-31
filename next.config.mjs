@@ -3,10 +3,7 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
     formats: ['image/avif', 'image/webp'],
-  },
-  serverExternalPackages: ["sharp"],
-  outputFileTracingIncludes: {
-    "/api/og-image/**": ["./node_modules/sharp/**/*", "./node_modules/@img/**/*"],
+    unoptimized: true,
   },
   async headers() {
     const cacheControl = "public, max-age=0, s-maxage=604800, stale-while-revalidate=604800, stale-if-error=604800"
