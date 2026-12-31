@@ -1,8 +1,6 @@
-import { getAuth } from "firebase-admin/auth"
-import { FieldPath } from "firebase-admin/firestore"
 import { NextResponse } from "next/server"
 
-import { getAdminApp, getAdminDb, hasFirebaseAdminConfig } from "@/lib/firebase-admin"
+import { FieldPath, getAdminDb, hasFirebaseAdminConfig, verifyAdminIdToken } from "@/lib/firebase-admin"
 
 const pageSize = 20
 const postListFields = [
@@ -46,7 +44,7 @@ export async function GET(request: Request) {
 
   let isAdmin: boolean
   try {
-    const decodedToken = await getAuth(getAdminApp()).verifyIdToken(token)
+    const decodedToken = await verifyAdminIdToken(token)
     isAdmin = decodedToken.admin === true
   } catch (error) {
     console.error("Admin blog list authentication failed:", error)

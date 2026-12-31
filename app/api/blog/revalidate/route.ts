@@ -1,8 +1,7 @@
-import { getAuth, type DecodedIdToken } from "firebase-admin/auth"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { NextResponse } from "next/server"
 
-import { getAdminApp, hasFirebaseAdminConfig } from "@/lib/firebase-admin"
+import { hasFirebaseAdminConfig, verifyAdminIdToken } from "@/lib/firebase-admin"
 import { getPublishedCmsBlogPostCacheTag } from "@/lib/blog-cache-tags.mjs"
 
 const invalidTokenErrorCodes = new Set([
@@ -30,19 +29,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Firebase Admin is not configured" }, { status: 503 })
   }
 
-  let decodedToken: DecodedIdToken
   try {
-    decodedToken = await getAuth(getAdminApp()).verifyIdToken(token)
+    const decodedToken = await verifyAdminIdToken(token)
+    if (decodedToken.admin !== true) {
+      return NextResponse.json({ error: "Admin access required" }, { status: 403 })
+    }
   } catch (error) {
     console.error("Blog cache revalidation authentication failed:", error)
     const status = invalidTokenErrorCodes.has(getErrorCode(error) ?? "") ? 401 : 503
     return NextResponse.json({
       error: status === 401 ? "Invalid authentication token" : "Firebase Admin is unavailable",
     }, { status })
-  }
-
-  if (decodedToken.admin !== true) {
-    return NextResponse.json({ error: "Admin access required" }, { status: 403 })
   }
 
   let payload: unknown

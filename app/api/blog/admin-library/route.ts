@@ -1,8 +1,6 @@
-import { getAuth } from "firebase-admin/auth"
-import { FieldPath } from "firebase-admin/firestore"
 import { NextResponse } from "next/server"
 
-import { getAdminApp, getAdminDb, hasFirebaseAdminConfig } from "@/lib/firebase-admin"
+import { FieldPath, getAdminDb, hasFirebaseAdminConfig, verifyAdminIdToken } from "@/lib/firebase-admin"
 
 const pageSize = 20
 const mediaFields = [
@@ -40,7 +38,7 @@ export async function GET(request: Request) {
   if (!hasFirebaseAdminConfig()) return privateJson({ error: "Firebase Admin is not configured" }, 503)
 
   try {
-    const decodedToken = await getAuth(getAdminApp()).verifyIdToken(token)
+    const decodedToken = await verifyAdminIdToken(token)
     if (decodedToken.admin !== true) return privateJson({ error: "Admin access required" }, 403)
   } catch (error) {
     console.error("Admin blog library authentication failed:", error)

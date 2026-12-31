@@ -18,8 +18,13 @@ async function loadMedia(id: string) {
 
   const media = await getPublicCmsBlogMedia(id)
   if (!media) return { error: "Image not found", status: 404 } as const
-  if ("storageUrl" in media) return { storageUrl: media.storageUrl } as const
+  if ("storageUrl" in media && typeof media.storageUrl === "string") {
+    return { storageUrl: media.storageUrl } as const
+  }
   if ("empty" in media) return { error: "Image payload is empty", status: 404 } as const
+  if (!("imageBase64" in media) || !("mimeType" in media)) {
+    return { error: "Image payload is invalid", status: 404 } as const
+  }
 
   const buffer = Buffer.from(media.imageBase64, "base64")
   if (!allowedMimeTypes.has(media.mimeType)) {
@@ -41,7 +46,7 @@ export async function GET(
         headers: { "Cache-Control": "private, no-store" },
       })
     }
-    if ("storageUrl" in media) {
+    if ("storageUrl" in media && typeof media.storageUrl === "string") {
       return NextResponse.redirect(media.storageUrl, {
         status: 307,
         headers: { "Cache-Control": mediaCacheControl },
@@ -83,7 +88,7 @@ export async function HEAD(
         headers: { "Cache-Control": "private, no-store" },
       })
     }
-    if ("storageUrl" in media) {
+    if ("storageUrl" in media && typeof media.storageUrl === "string") {
       return NextResponse.redirect(media.storageUrl, {
         status: 307,
         headers: { "Cache-Control": mediaCacheControl },
