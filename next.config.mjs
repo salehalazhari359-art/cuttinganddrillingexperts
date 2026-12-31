@@ -5,7 +5,6 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     unoptimized: true,
   },
-  serverExternalPackages: ["jose", "jwks-rsa", "sharp"],
   async headers() {
     const cacheControl = "public, max-age=0, s-maxage=604800, stale-while-revalidate=604800, stale-if-error=604800"
     const blogCacheHeaders = [{ key: "Cache-Control", value: cacheControl }]
