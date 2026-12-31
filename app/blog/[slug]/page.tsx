@@ -6,13 +6,13 @@ import { ArrowLeft, BookOpen, Phone, Share2, UserRound } from "lucide-react"
 import { Header } from "@/components/layout/header"
 import { PageEnd } from "@/components/layout/page-end"
 import { FloatingButtons } from "@/components/layout/floating-buttons"
-import { blogNewestFirst, getStaticBlogPost, type LegacyBlogPost } from "@/data/blog"
 import { siteConfig } from "@/data/site"
 import { ArticleActions } from "@/components/blog/article-actions"
 import { PublicationTime } from "@/components/blog/publication-time"
 import {
   normalizeBlogSlug,
   getPublishedCmsBlogPost,
+  getPublishedCmsBlogPosts,
   type CmsBlogPost,
 } from "@/lib/blog-content"
 import { BreadcrumbTrail } from "@/components/shared/breadcrumb-trail"
@@ -24,7 +24,7 @@ import {
 import { createArticleSchema, getArticleCity, getArticleFaqSchema, buildArticleKeywords } from "@/lib/blog-schema.mjs"
 import { getBlogSeoTitle } from "@/lib/blog-seo.mjs"
 import { formatSeoTitle } from "@/lib/seo"
-import { getBlogMediaUrl, normalizeBlogMedia } from "@/lib/blog-media"
+import { getBlogMediaUrl } from "@/lib/blog-media"
 
 interface BlogPostPageProps {
   params: Promise<{
@@ -132,7 +132,7 @@ async function getShareImageSize(url: string): Promise<ImageSize | undefined> {
   }
 }
 
-function getPostCanonicalUrl(post: CmsBlogPost | LegacyBlogPost, slug: string): string {
+function getPostCanonicalUrl(post: CmsBlogPost, slug: string): string {
   const defaultCanonicalUrl = `${siteConfig.url}/blog/${slug}`
   return "canonicalUrl" in post &&
     typeof post.canonicalUrl === "string" &&
@@ -154,10 +154,7 @@ export async function generateMetadata({
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug: rawSlug } = await params
   const slug = normalizeBlogSlug(rawSlug)
-  const cmsPost: CmsBlogPost | undefined = await getPublishedCmsBlogPost(slug)
-  const staticPost = cmsPost ? undefined : await getStaticBlogPost(slug)
-  const foundPost = cmsPost ?? staticPost
-  const post = foundPost && !cmsPost ? normalizeBlogMedia(foundPost) : foundPost
+  const post = await getPublishedCmsBlogPost(slug)
   const url = `${siteConfig.url}/blog/${slug}`
 
   if (!post) {
@@ -228,10 +225,7 @@ export default async function BlogPostPage({
 }: BlogPostPageProps) {
   const { slug: rawSlug } = await params
   const slug = normalizeBlogSlug(rawSlug)
-  const cmsPost = await getPublishedCmsBlogPost(slug)
-  const staticPost = cmsPost ? undefined : await getStaticBlogPost(slug)
-  const foundPost = cmsPost ?? staticPost
-  const post = foundPost && !cmsPost ? normalizeBlogMedia(foundPost) : foundPost
+  const post = await getPublishedCmsBlogPost(slug)
 
   if (!post) {
     notFound()
@@ -240,7 +234,7 @@ export default async function BlogPostPage({
   const canonicalUrl = getPostCanonicalUrl(post, slug)
   const faqSchema = getArticleFaqSchema(
     post.contentAr,
-    "faqSchema" in post ? post.faqSchema : undefined,
+    post.faqSchema,
   )
   const cityName = getArticleCity(post.title, post.slug)
     || getArticleCity(post.description, post.slug)
@@ -253,13 +247,13 @@ export default async function BlogPostPage({
     city: cityName,
     datePublished: post.date,
     dateModified: post.date,
-    storedSchema: "schema" in post ? post.schema : undefined,
+    storedSchema: post.schema,
     canonicalUrl,
     siteUrl: siteConfig.url,
     organizationId: `${siteConfig.url}/#organization`,
     websiteId: `${siteConfig.url}/#website`,
   })
-  const allPosts = blogNewestFirst
+  const allPosts = await getPublishedCmsBlogPosts()
   const servicePatterns = [
     { key: "core-opening", terms: ["كور", "core"] },
     { key: "concrete-cutting", terms: ["قص", "cutting"] },
