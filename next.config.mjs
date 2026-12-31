@@ -1,3 +1,5 @@
+import path from "node:path"
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -6,6 +8,17 @@ const nextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ["jose", "jwks-rsa"],
+  turbopack: {
+    resolveAlias: {
+      "@firebase/firestore": "./node_modules/@firebase/firestore/dist/index.esm.js",
+    },
+  },
+  webpack(config) {
+    config.resolve.alias["@firebase/firestore"] = path.resolve(
+      "node_modules/@firebase/firestore/dist/index.esm.js",
+    )
+    return config
+  },
   async headers() {
     const cacheControl = "public, max-age=0, s-maxage=604800, stale-while-revalidate=604800, stale-if-error=604800"
     const blogCacheHeaders = [{ key: "Cache-Control", value: cacheControl }]
