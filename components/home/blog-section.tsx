@@ -2,10 +2,12 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { blogNewestFirst } from "@/data/blog"
+import { getPublishedCmsBlogPosts } from "@/lib/blog-content"
 
-export function BlogSection() {
-  const latestPosts = blogNewestFirst.slice(0, 3)
+export async function BlogSection() {
+  const latestPosts = [...(await getPublishedCmsBlogPosts())]
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, 3)
 
   return (
     <section className="border-y border-border/70 bg-background py-20">

@@ -432,37 +432,6 @@ function getLegacyPost(post: LegacyBlogIndexItem, article?: LegacyBlogArticle): 
   }
 }
 
-function mergeLegacyPost(legacyPost: BlogPost, cmsPost: BlogPost): BlogPost {
-  const seo = Object.fromEntries(
-    Object.keys(defaultSeo).map((key) => [
-      key,
-      cmsPost.seo[key as keyof BlogPost["seo"]] || legacyPost.seo[key as keyof BlogPost["seo"]],
-    ]),
-  ) as BlogPost["seo"]
-
-  return {
-    ...legacyPost,
-    ...cmsPost,
-    id: cmsPost.id,
-    excerpt: cmsPost.excerpt || legacyPost.excerpt,
-    content: cmsPost.content || legacyPost.content,
-    category: cmsPost.category || legacyPost.category,
-    tags: cmsPost.tags.length ? cmsPost.tags : legacyPost.tags,
-    featuredImageId: cmsPost.featuredImageId,
-    featuredImageUrl: cmsPost.featuredImageUrl || legacyPost.featuredImageUrl,
-    publishedDate: cmsPost.publishedDate || legacyPost.publishedDate,
-    sourceSchemaJson: cmsPost.sourceSchemaJson !== "{}"
-      ? cmsPost.sourceSchemaJson
-      : legacyPost.sourceSchemaJson,
-    faqSchemaJson: cmsPost.faqSchemaJson !== "{}"
-      ? cmsPost.faqSchemaJson
-      : legacyPost.faqSchemaJson,
-    isProjectPost: true,
-    legacyDetailsLoaded: legacyPost.legacyDetailsLoaded || cmsPost.legacyDetailsLoaded,
-    seo,
-  }
-}
-
 function normalizePostFromDoc(
   docId: string,
   data: Record<string, unknown>,
@@ -789,7 +758,6 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
   const [sessionError, setSessionError] = useState("")
   const [message, setMessage] = useState("")
   const [posts, setPosts] = useState<BlogPost[]>([])
-  const [legacyIndexItems, setLegacyIndexItems] = useState<LegacyBlogIndexItem[] | null>(null)
   const [postCursor, setPostCursor] = useState<string | null>(null)
   const [hasMorePosts, setHasMorePosts] = useState(true)
   const [postPage, setPostPage] = useState(1)
@@ -1142,14 +1110,6 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
           if (!response.ok) throw new Error(`Unable to load blog posts: ${response.status}`)
           return await response.json() as AdminPostPage
         })()
-    const legacyIndexPromise = legacyIndexItems
-      ? Promise.resolve(legacyIndexItems)
-      : fetch("/api/blog/legacy-posts").then(async (response) => {
-          if (!response.ok) {
-            throw new Error(`Unable to load project blog posts: ${response.status}`)
-          }
-          return await response.json() as LegacyBlogIndexItem[]
-        })
     const shouldLoadReferences = !cachedBlogReferences || cachedBlogReferences.expiresAt <= Date.now()
     if (cachedBlogReferences && !shouldLoadReferences) {
       setCategories(cachedBlogReferences.categories)
@@ -1161,19 +1121,8 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
           (error: unknown) => ({ ok: false as const, error }),
         )
       : Promise.resolve({ ok: true as const, value: null })
-    const [postsPageResult, legacyIndexResult] = await Promise.allSettled([
-      postsPagePromise,
-      legacyIndexPromise,
-    ])
-    if (postsPageResult.status === "rejected") throw postsPageResult.reason
-
-    const postsPage = postsPageResult.value
+    const postsPage = await postsPagePromise
     if (postsPage?.stats) setStats(postsPage.stats)
-    const legacyIndex = legacyIndexResult.status === "fulfilled"
-      ? legacyIndexResult.value
-      : legacyIndexItems ?? []
-    if (legacyIndexResult.status === "fulfilled") setLegacyIndexItems(legacyIndex)
-    else console.error("Project blog index load error:", legacyIndexResult.reason)
 
     setPostCursor(postsPage?.nextCursor ?? null)
     setHasMorePosts(postsPage?.hasMore ?? false)
@@ -1187,14 +1136,7 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
     (postsPage?.posts ?? [])
       .map((item) => normalizePostFromDoc(item.id, item, false))
       .forEach((post) => cmsPostsBySlug.set(post.slug, post))
-    const legacyPosts = legacyIndex.map((post) => {
-      const legacyPost = getLegacyPost(post)
-      const cmsPost = cmsPostsBySlug.get(post.slug)
-      if (!cmsPost) return legacyPost
-      cmsPostsBySlug.delete(post.slug)
-      return mergeLegacyPost(legacyPost, cmsPost)
-    })
-    const nextPosts = [...legacyPosts, ...cmsPostsBySlug.values()].sort((a, b) => {
+    const nextPosts = [...cmsPostsBySlug.values()].sort((a, b) => {
       const timeA = a.publishedDate ? Date.parse(a.publishedDate) : 0
       const timeB = b.publishedDate ? Date.parse(b.publishedDate) : 0
       return timeB - timeA ||
@@ -1204,9 +1146,7 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
 
     setPosts(nextPosts)
     setPostsLoaded(true)
-    const loadWarnings = legacyIndexResult.status === "rejected"
-      ? ["تعذر تحميل بعض مقالات المشروع القديمة؛ تم عرض المقالات المحفوظة في Firebase."]
-      : []
+    const loadWarnings: string[] = []
     const libraryResult = await libraryPromise
     if (!libraryResult.ok) {
       console.error("Blog dashboard library load error:", libraryResult.error)
@@ -1355,14 +1295,13 @@ export function BlogAdminDashboard({ editorSlug }: { editorSlug?: string } = {})
             ?? await getCmsPostBySlug(post.slug)
         let selectedPost = storedPost
 
-        if (post.isProjectPost) {
+        if (post.isProjectPost && !storedPost) {
           const response = await fetch(`/api/blog/legacy-posts/${encodeURIComponent(post.slug)}`)
           if (!response.ok) {
             throw new Error(`Unable to load original article: ${response.status}`)
           }
           const article = await response.json() as LegacyBlogArticle
-          const legacyPost = getLegacyPost(article, article)
-          selectedPost = storedPost ? mergeLegacyPost(legacyPost, storedPost) : legacyPost
+          selectedPost = getLegacyPost(article, article)
         }
 
         if (!selectedPost) throw new Error(`Unable to load blog post ${post.slug}`)
